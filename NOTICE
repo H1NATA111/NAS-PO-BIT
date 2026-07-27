@@ -1,0 +1,17 @@
+NAS-PO
+Copyright 2026 NAS-PO contributors
+
+The distributed training framework in `verl/` is derived from EasyR1/veRL
+components carrying their original Apache-2.0 copyright notices.
+
+The public PAPO release was used as a reference for organizing ViRL39K/MMK12
+files and the evaluation workflow. It did not introduce those datasets or
+benchmarks; they remain credited to their original creators and subject to
+their respective licenses and terms.
+
+`NASPO-Eval/src/llamafactory/` and the associated evaluation entry points are
+adapted from LLaMA-Factory/PAPO-Eval and retain their original Apache-2.0
+copyright notices.
+
+Qwen3-VL model code and checkpoints are provided by the Qwen team and are
+subject to the licenses attached to the corresponding upstream repositories.

@@ -1,0 +1,25 @@
+# Core versions recorded by Weights & Biases for the reported Qwen3-VL runs.
+accelerate==1.11.0
+codetiming==1.4.0
+datasets==4.0.0
+einops==0.8.2
+flash-attn==2.8.3
+huggingface-hub==0.36.1
+Jinja2==3.1.6
+mathruler==0.1.0
+numpy==2.2.6
+omegaconf==2.3.0
+pillow==11.3.0
+psutil==7.2.2
+pylatexenc==2.10
+qwen-vl-utils==0.0.14
+ray==2.53.0
+tensordict==0.11.0
+torch==2.8.0
+torchaudio==2.8.0
+torchdata==0.10.0
+torchvision==0.23.0
+transformers==4.57.1
+triton==3.4.0
+vllm==0.11.0
+wandb==0.24.2

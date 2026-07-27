@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=79", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nas-po"
+version = "0.1.0"
+description = "Native Attention-Strategy Policy Optimization for Vision-Language Models"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = {text = "Apache-2.0"}
+dependencies = [
+  "accelerate==1.11.0",
+  "codetiming==1.4.0",
+  "datasets==4.0.0",
+  "einops==0.8.2",
+  "huggingface-hub==0.36.1",
+  "Jinja2==3.1.6",
+  "mathruler==0.1.0",
+  "numpy==2.2.6",
+  "omegaconf==2.3.0",
+  "pillow==11.3.0",
+  "psutil==7.2.2",
+  "pylatexenc==2.10",
+  "qwen-vl-utils==0.0.14",
+  "ray==2.53.0",
+  "tensordict==0.11.0",
+  "torch==2.8.0",
+  "torchdata==0.10.0",
+  "torchvision==0.23.0",
+  "transformers==4.57.1",
+  "vllm==0.11.0",
+  "wandb==0.24.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "PyYAML>=6.0", "ruff>=0.15"]
+
+[tool.setuptools.packages.find]
+include = ["verl*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
