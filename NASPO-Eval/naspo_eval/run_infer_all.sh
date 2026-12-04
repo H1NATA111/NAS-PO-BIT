@@ -21,7 +21,7 @@ DATASETS=(
 )
 
 ########################  Model  ########################
-MODEL="${MODEL:-ANke121/NAS-PO-GRPO-Qwen3-VL-8B}"
+: "${MODEL:?Set MODEL to the local path of your trained checkpoint}"
 MODEL_NAME="${MODEL_NAME:-$(basename "${MODEL}")}"
 DATA_DIR="${DATA_DIR:-data}"
 OUTPUT_DIR="${OUTPUT_DIR:-infer_outputs/${MODEL_NAME}}"

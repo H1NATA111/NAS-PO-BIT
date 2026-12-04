@@ -1,10 +1,7 @@
 # Reported training environment: GRPO + NAS-PO, Qwen3-VL-8B
 
 This document records the environment and effective configuration of the
-released [`NAS-PO-GRPO-Qwen3-VL-8B`](https://huggingface.co/ANke121/NAS-PO-GRPO-Qwen3-VL-8B)
-checkpoint. It is intentionally scoped to this reference run; it is not a
-claim that every model in the NAS-PO model zoo was trained on identical
-hardware.
+NAS-PO-GRPO-Qwen3-VL-8B reference checkpoint.
 
 The record was recovered from the run's archived Weights & Biases metadata,
 resolved configuration, and package snapshot. Internal host names, paths, IP

@@ -4,21 +4,34 @@
 
 ### Native Attention-Strategy Policy Optimization for Vision-Language Models
 
+[![AAAI 2027](https://img.shields.io/badge/AAAI-2027-blue)](https://arxiv.org/abs/2611.02008)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.02008-b31b1b)](https://arxiv.org/abs/2611.02008)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.8-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Qwen3-VL](https://img.shields.io/badge/Backbone-Qwen3--VL-7B61FF)](https://huggingface.co/Qwen)
 [![License](https://img.shields.io/badge/Code%20License-Apache--2.0-green.svg)](LICENSE)
 
+**[Paper & Supplementary Material](https://arxiv.org/abs/2611.02008)** ·
 **[Method](docs/METHOD.md)** · **[Installation](docs/INSTALLATION.md)** ·
 **[Data](docs/DATA.md)** · **[Training](docs/TRAINING.md)** ·
 **[Training Environment](docs/TRAINING_ENVIRONMENT.md)** ·
-**[Evaluation](NASPO-Eval/README.md)** · **[Models](#model-zoo)**
+**[Evaluation](NASPO-Eval/README.md)** · **[Model release](#model-zoo)**
 
 </div>
 
 <p align="center">
   <img src="assets/naspo_method.png" width="96%" alt="NAS-PO method overview">
 </p>
+
+## TODO
+
+### 🏆 NAS-PO has been accepted by AAAI 2027!
+
+- [x] Training data
+- [x] Training code
+- [x] Evaluation data
+- [x] Inference and evaluation code
+- [ ] Model weights — Coming soon (to be released after the conference).
 
 ## Overview
 
@@ -33,9 +46,9 @@ corruption rather than the visual evidence used by the policy.
 intrinsic, reward-anchored and token-aligned routing signal. It factorizes the
 visual component of attention into:
 
-- a **visual-mass policy** \(q\), describing *whether and how much* the model
+- a **visual-mass policy** $q$, describing *whether and how much* the model
   attends to the image; and
-- a **conditional visual policy** \(\rho\), describing *where* attention is
+- a **conditional visual policy** $\rho$, describing *where* attention is
   routed among visual tokens.
 
 Two complementary objectives operate on this factorization. **NAS-AS**
@@ -48,6 +61,13 @@ treated as negative attention targets.
 NAS-PO requires no corrupted-image rollouts and no additional reward calls.
 It can be combined with GRPO, DAPO and GSPO without changing the verifier.
 
+<p align="center">
+  <img src="assets/naspo_concept.png" width="70%" alt="Native attention decomposition and strategy optimization">
+</p>
+
+NAS-PO decomposes native attention into a visual-mass policy for whether to
+rely on the image and a conditional visual policy for where to attend (paper Figure 1).
+
 ## Main results
 
 All numbers are mean response **Accuracy@8 (%)**, not pass@8. Each item is
@@ -55,9 +75,20 @@ sampled eight times with temperature 1.0 and top-p 0.99, each response is
 scored by rule-based exact match, and the eight binary outcomes are averaged.
 Group and overall results are unweighted means over the displayed
 configurations.
+We report eight evaluation configurations from seven out-of-domain benchmarks;
+MathVerse_V is the vision-centric subset of MathVerse. Results below reproduce
+Table 1 of the final paper. The comparison protocol and baseline provenance
+are detailed in Appendix C.4.
 
 | Model | General avg. | Vision-dependent avg. | Overall |
 |---|---:|---:|---:|
+| OneThinker-8B | 54.44 | 44.30 | 50.64 |
+| NoisyRollout-8B | 68.49 | 54.29 | 63.16 |
+| PAPO-8B | 68.87 | 55.59 | 63.89 |
+| VPPO-8B | 71.97 | 56.30 | 66.09 |
+| CPPO-8B | 69.95 | 55.81 | 64.65 |
+| RAL-8B | 70.97 | 55.27 | 65.08 |
+| VGPO-8B | 71.82 | 56.36 | 66.02 |
 | Qwen3-VL-8B-Instruct | 42.13 | 29.14 | 37.26 |
 | + DAPO | 70.51 | 54.93 | 64.67 |
 | **+ DAPO & NAS-PO** | **73.96** | **57.89** | **67.94** |
@@ -66,32 +97,89 @@ configurations.
 | + GRPO | 69.10 | 54.26 | 63.54 |
 | **+ GRPO & NAS-PO** | **73.86** | **58.33** | **68.04** |
 | Qwen3-VL-32B-Instruct | 53.12 | 35.92 | 46.67 |
-| + GRPO | 74.87 | 60.89 | 69.63 |
-| **+ GRPO & NAS-PO** | **80.70** | **64.57** | **74.65** |
+| Qwen3-VL-32B + GRPO | 74.87 | 60.89 | 69.63 |
+| **Qwen3-VL-32B + GRPO & NAS-PO** | **80.70** | **64.57** | **74.65** |
 
 NAS-PO improves GRPO by **4.50 absolute / 7.08% relative** at 8B and
 **5.02 absolute / 7.21% relative** at 32B. At 8B, NAS-AS alone reaches 66.59
 and AAC alone reaches 67.30, while their combination reaches 68.04.
 
 <details>
-<summary><b>Per-benchmark results for GRPO and GRPO + NAS-PO</b></summary>
+<summary><b>Full per-benchmark results (paper Table 1)</b></summary>
 
-| Scale | Method | MMK12 | Geo3K | MathVerse | MathVista | We-Math | MMMU-Pro | MathVerse_V | LogicVista | Overall |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 8B | GRPO | 68.50 | 55.57 | 72.89 | 71.76 | 76.78 | 40.78 | 69.18 | 52.83 | 63.54 |
-| 8B | **GRPO + NAS-PO** | **77.49** | **60.13** | **78.36** | **75.24** | **78.09** | **43.78** | **75.61** | **55.60** | **68.04** |
-| 32B | GRPO | 80.66 | 64.26 | 77.70 | 71.86 | 79.89 | 49.41 | 74.66 | 58.61 | 69.63 |
-| 32B | **GRPO + NAS-PO** | **89.43** | **69.89** | **82.02** | **79.26** | **82.91** | **52.35** | **79.00** | **62.37** | **74.65** |
+| Model | MMK12 | Geo3K | MathVerse | MathVista | We-Math | MMMU-Pro | MathVerse_V | LogicVista | Overall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| OneThinker-8B | 47.19 | 41.90 | 64.30 | 69.47 | 49.36 | 40.75 | 43.54 | 48.60 | 50.64 |
+| NoisyRollout-8B | 68.56 | 56.23 | 72.17 | 68.45 | 77.02 | 40.76 | 69.73 | 52.39 | 63.16 |
+| PAPO-8B | 68.85 | 55.39 | 73.96 | 68.95 | 77.21 | 42.42 | 70.25 | 54.11 | 63.89 |
+| VPPO-8B | 75.30 | 58.98 | 76.98 | 73.08 | 75.51 | 41.78 | 74.68 | 52.43 | 66.09 |
+| CPPO-8B | 68.90 | 58.38 | 75.55 | 69.26 | 77.67 | 42.39 | 71.95 | 53.10 | 64.65 |
+| RAL-8B | 74.20 | 56.57 | 74.81 | 73.32 | 75.93 | 41.36 | 73.36 | 51.09 | 65.08 |
+| VGPO-8B | 74.46 | 59.38 | 76.56 | 72.41 | 76.28 | 42.07 | 72.34 | 54.67 | 66.02 |
+| Qwen3-VL-8B-Instruct | 26.28 | 43.57 | 30.75 | 63.30 | 46.73 | 19.03 | 29.38 | 39.01 | 37.26 |
+| + DAPO | 70.44 | 56.71 | 75.13 | 73.45 | 76.81 | 40.75 | 71.99 | 52.06 | 64.67 |
+| **+ DAPO & NAS-PO** | **76.73** | **61.31** | **78.85** | **74.77** | **78.15** | **43.29** | **75.48** | **54.91** | **67.94** |
+| + GSPO | 68.91 | 57.77 | 75.46 | 74.10 | 76.38 | 41.63 | 71.75 | 51.45 | 64.68 |
+| **+ GSPO & NAS-PO** | **75.45** | **58.02** | **78.42** | **75.15** | **75.67** | **42.25** | **75.18** | **54.89** | **66.88** |
+| + GRPO | 68.50 | 55.57 | 72.89 | 71.76 | 76.78 | 40.78 | 69.18 | 52.83 | 63.54 |
+| **+ GRPO & NAS-PO** | **77.49** | **60.13** | **78.36** | **75.24** | **78.09** | **43.78** | **75.61** | **55.60** | **68.04** |
+| Qwen3-VL-32B-Instruct | 41.87 | 56.84 | 37.60 | 70.96 | 58.33 | 22.80 | 36.51 | 48.46 | 46.67 |
+| Qwen3-VL-32B + GRPO | 80.66 | 64.26 | 77.70 | 71.86 | 79.89 | 49.41 | 74.66 | 58.61 | 69.63 |
+| **Qwen3-VL-32B + GRPO & NAS-PO** | **89.43** | **69.89** | **82.02** | **79.26** | **82.91** | **52.35** | **79.00** | **62.37** | **74.65** |
 
 </details>
 
+### Component ablation
+
+The following results reproduce paper Table 2 on Qwen3-VL-8B-Instruct.
+NAS-AS and AAC each improve every evaluation configuration; combining them
+gives the strongest results throughout.
+
+| Method | MMK12 | Geo3K | MathVerse | MathVista | We-Math | MMMU-Pro | MathVerse_V | LogicVista | Overall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen3-VL-8B-Instruct | 26.28 | 43.57 | 30.75 | 63.30 | 46.73 | 19.03 | 29.38 | 39.01 | 37.26 |
+| + GRPO | 68.50 | 55.57 | 72.89 | 71.76 | 76.78 | 40.78 | 69.18 | 52.83 | 63.54 |
+| + GRPO & NAS-AS | 76.09 | 58.67 | 77.10 | 74.61 | 77.00 | 41.04 | 74.14 | 54.03 | 66.59 |
+| + GRPO & AAC | 77.37 | 59.94 | 77.31 | 75.18 | 77.50 | 43.10 | 74.23 | 53.77 | 67.30 |
+| **+ GRPO & NAS-PO** | **77.49** | **60.13** | **78.36** | **75.24** | **78.09** | **43.78** | **75.61** | **55.60** | **68.04** |
+
+### Training dynamics
+
+<p align="center">
+  <img src="assets/training_dynamics.png" width="80%" alt="Accuracy and training reward for NAS-PO and GRPO">
+</p>
+
+NAS-PO leads at all evaluation checkpoints and nearly all reward steps,
+showing faster learning from the early stages and a sustained advantage
+over GRPO (paper Figure 3).
+
+### Visual-Routing Sensitivity
+
 Visual-Routing Sensitivity (VRS) further tests whether highly attended image
 regions are visually load-bearing. At a 15% patch-drop ratio, NAS-PO obtains
-31.43% overall VRS, compared with 13.48% for GRPO.
+**31.42 percentage points** overall VRS, compared with **13.48** for GRPO,
+**22.07** for VPPO, and **14.62** for PAPO (Appendix E).
 
 <p align="center">
   <img src="assets/visual_reliance_sensitivity.png" width="96%" alt="Visual-Routing Sensitivity results">
 </p>
+
+### Qualitative attention visualization
+
+<details>
+<summary><b>Attention and response comparison from the final supplementary material</b></summary>
+
+<p align="center">
+  <img src="assets/attention_visualization.png" width="96%" alt="Qualitative attention and responses of NAS-PO and GRPO">
+</p>
+
+NAS-PO allocates more attention to the image and focuses more precisely on
+the three required quartz entries, proceeding directly to the correct sum
+of $1.53. GRPO attends more diffusely and includes unrelated entries in its
+textual description. NAS-PO's precise visual selection supports efficient
+and accurate reasoning under a compact response budget.
+
+</details>
 
 ## Quick start
 
@@ -109,7 +197,8 @@ python -m pip install \
   torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 \
   --index-url https://download.pytorch.org/whl/cu128
 
-cd NAS-PO
+git clone https://github.com/H1NATA111/NAS-PO-BIT.git
+cd NAS-PO-BIT
 python -m pip install -r requirements/runtime.txt
 python -m pip install -e . --no-deps
 python -m pip install flash-attn==2.8.3 --no-build-isolation
@@ -243,7 +332,7 @@ bash examples/configs/train_grpo_32b_multinode.sh --dry-run
 All files are under [`examples/configs`](examples/configs). Multi-node
 launching, complete hyperparameters and checkpoint merging are documented in
 [Training](docs/TRAINING.md). The full hardware, operating-system, software,
-and run-configuration record for the released 8B GRPO checkpoint is in
+and run-configuration record for the 8B GRPO reference checkpoint is in
 [Training Environment](docs/TRAINING_ENVIRONMENT.md).
 
 ### 4. Evaluate
@@ -262,8 +351,8 @@ cd NASPO-Eval
 # Download and extract all eight paper evaluation configurations
 bash naspo_eval/preprocess/preprocess_all.sh
 
-# Infer all configurations with a local path or Hugging Face repository
-MODEL=ANke121/NAS-PO-GRPO-Qwen3-VL-8B \
+# Infer all configurations with your local checkpoint
+MODEL=/path/to/NAS-PO-GRPO-Qwen3-VL-8B \
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 \
 bash naspo_eval/run_infer_all.sh
 
@@ -277,15 +366,8 @@ commands, data layout, 32B inference and metric aggregation.
 
 ## Model zoo
 
-| Policy optimizer | Qwen3-VL-8B | Qwen3-VL-32B |
-|---|---|---|
-| GRPO | [NAS-PO-GRPO-Qwen3-VL-8B](https://huggingface.co/ANke121/NAS-PO-GRPO-Qwen3-VL-8B) | [NAS-PO-GRPO-Qwen3-VL-32B](https://huggingface.co/ANke121/NAS-PO-GRPO-Qwen3-VL-32B) |
-| DAPO | [NAS-PO-DAPO-Qwen3-VL-8B](https://huggingface.co/ANke121/NAS-PO-DAPO-Qwen3-VL-8B) | [NAS-PO-DAPO-Qwen3-VL-32B](https://huggingface.co/ANke121/NAS-PO-DAPO-Qwen3-VL-32B) |
-| GSPO | [NAS-PO-GSPO-Qwen3-VL-8B](https://huggingface.co/ANke121/NAS-PO-GSPO-Qwen3-VL-8B) | [NAS-PO-GSPO-Qwen3-VL-32B](https://huggingface.co/ANke121/NAS-PO-GSPO-Qwen3-VL-32B) |
-
-The paper reports full results for all three 8B optimizers and GRPO at 32B.
-The 32B DAPO/GSPO checkpoints are provided without assigning unpublished
-scores.
+Model weights will be released after AAAI 2027.
+For evaluation, set `MODEL` to the local path of your trained checkpoint.
 
 ## Repository structure
 
@@ -315,9 +397,19 @@ benchmark contributors.
 
 ## Citation
 
-Citation information will be added after the anonymous review period.
+Please cite our paper if you use NAS-PO:
 
-<!-- BibTeX intentionally omitted during double-blind review. -->
+```bibtex
+@article{an2026naspo,
+  title   = {NAS-PO: Native Attention-Strategy Policy Optimization for Vision-Language Models},
+  author  = {An, Ke and Xiang, Shizhe and Liu, Yue and Chen, Liang and Fu, Pei and Zhang, Shaojie and Hu, Xiaoxing and Wang, Yupei},
+  journal = {arXiv preprint arXiv:2611.02008},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2611.02008}
+}
+```
+
+Accepted at AAAI 2027.
 
 ## License
 

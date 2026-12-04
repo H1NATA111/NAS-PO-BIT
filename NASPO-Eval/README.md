@@ -86,7 +86,7 @@ bash naspo_eval/preprocess/preprocess.sh
 ### One configuration
 
 ```bash
-MODEL=ANke121/NAS-PO-GRPO-Qwen3-VL-8B \
+MODEL=/path/to/NAS-PO-GRPO-Qwen3-VL-8B \
 DATASET=NASPO_MMK12 \
 CUDA_VISIBLE_DEVICES=0 \
 bash naspo_eval/run_infer.sh
@@ -104,7 +104,7 @@ infer_outputs/NAS-PO-GRPO-Qwen3-VL-8B/NASPO_MMK12.jsonl
 ### Complete benchmark
 
 ```bash
-MODEL=ANke121/NAS-PO-GRPO-Qwen3-VL-8B \
+MODEL=/path/to/NAS-PO-GRPO-Qwen3-VL-8B \
 CUDA_VISIBLE_DEVICES=0 \
 bash naspo_eval/run_infer_all.sh
 ```
@@ -114,20 +114,14 @@ For an 8B model, expose one GPU when it fits. For a 32B checkpoint, expose the
 desired tensor-parallel group:
 
 ```bash
-MODEL=ANke121/NAS-PO-GRPO-Qwen3-VL-32B \
+MODEL=/path/to/NAS-PO-GRPO-Qwen3-VL-32B \
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 \
 BATCH_SIZE=32 \
 bash naspo_eval/run_infer_all.sh
 ```
 
-All released checkpoints can be substituted through `MODEL`:
-
-- `ANke121/NAS-PO-GRPO-Qwen3-VL-8B`
-- `ANke121/NAS-PO-DAPO-Qwen3-VL-8B`
-- `ANke121/NAS-PO-GSPO-Qwen3-VL-8B`
-- `ANke121/NAS-PO-GRPO-Qwen3-VL-32B`
-- `ANke121/NAS-PO-DAPO-Qwen3-VL-32B`
-- `ANke121/NAS-PO-GSPO-Qwen3-VL-32B`
+Model weights will be released after AAAI 2027. Set `MODEL` to the local
+path of your trained checkpoint.
 
 ## 4. Rule-based scoring
 

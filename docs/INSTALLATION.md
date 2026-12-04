@@ -17,7 +17,7 @@ The release has been import-checked with:
 | Qwen VL Utils | 0.0.14 |
 | mathruler / pylatexenc | 0.1.0 / 2.10 |
 
-The released GRPO + NAS-PO 8B reference checkpoint used eight NVIDIA H100
+The GRPO + NAS-PO 8B reference checkpoint used eight NVIDIA H100
 80 GB HBM3 GPUs (reported as M402 by the driver metadata). The reported 32B
 configuration also uses H100 80 GB GPUs. Other Ampere or Hopper GPUs can be
 used for initialization and engineering checks, but changing GPU count,
