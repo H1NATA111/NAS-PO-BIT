@@ -18,7 +18,7 @@ export DISABLE_VERSION_CHECK=1
 DATASET="${DATASET:-NASPO_MMK12}"
 
 ########################  Model  ########################
-MODEL="${MODEL:-ANke121/NAS-PO-GRPO-Qwen3-VL-8B}"
+: "${MODEL:?Set MODEL to the local path of your trained checkpoint}"
 MODEL_NAME="${MODEL_NAME:-$(basename "${MODEL}")}"
 
 ########################  Config  ########################
